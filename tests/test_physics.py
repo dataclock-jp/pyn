@@ -545,6 +545,42 @@ def test_wrong_expectation_is_reported(capsys):
     assert "NG  quantity q" in capsys.readouterr().out
 
 
+#: 「e が はい → f が はい」の確率は ω(e·f·e)。その値を書いた項と、履歴
+def history_of_efe(value: str, expect: str = "") -> System:
+    return system_from(TWO + f"  term t1:\n    factors: [e, f, e]\n    value: {value}\n\n"
+                             "  history h:\n" + expect + "    results: [yes, yes]\n    steps: [e, f]\n")
+
+
+@pytest.mark.parametrize("value, expect", [
+    ("-0.1", ""), ("-0.1", "    expect: -0.1\n"),            # 期待値と合っていても、負の確率は指摘する
+    ("-0.00000002", ""),                                     # しきい値(-1e-8)のすぐ外
+])
+def test_negative_history_probability_is_reported(value, expect, capsys):
+    system = history_of_efe(value, expect)
+    assert abs(system.history_probability(["e", "f"], ["yes", "yes"]) - float(value)) < 1e-15
+    assert physics.cmd_check(system) == 1
+    out = capsys.readouterr().out
+    assert "NG  history h" in out and "確率が負" in out
+
+
+@pytest.mark.parametrize("value, expect, mark", [
+    ("0.1", "", "    history h"), ("0.1", "    expect: 0.1\n", "OK  history h"),
+    ("0", "    expect: 0\n", "OK  history h"),
+    ("-0.000000000001", "    expect: 0\n", "OK  history h"),   # 丸めの大きさの負の値は、指摘しない
+    ("-0.000000005", "", "    history h"),                     # しきい値(-1e-8)のすぐ内側
+])
+def test_non_negative_history_probability_is_not_reported(value, expect, mark, capsys):
+    assert physics.cmd_check(history_of_efe(value, expect)) == 0
+    out = capsys.readouterr().out
+    assert mark in out and "確率が負" not in out
+
+
+def test_negative_history_probability_does_not_hide_a_wrong_expectation(capsys):
+    assert physics.cmd_check(history_of_efe("-0.1", "    expect: 0.3\n")) == 1
+    out = capsys.readouterr().out
+    assert "NG  history h" in out and "期待値 0.3" in out and "確率が負" in out
+
+
 # ---------------------------------------------------------------- 固有値分解
 @pytest.mark.parametrize("size", [1, 2, 3, 5, 8, 13])
 def test_eigh_reconstructs_a_hermitian_matrix(size):

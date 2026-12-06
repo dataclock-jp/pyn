@@ -1060,12 +1060,16 @@ def cmd_check(system: System) -> int:
             continue
         steps = " → ".join(f"{e}={r}" for e, r in zip(h["steps"], h["results"]))
         line = f"history {h['id']} {h['title']}: {steps}  確率 {p:.9g}"
+        # 確率が負なら、期待値と合っていても指摘する(同時確率の検査と同じしきい値)
+        negative = p < -1e-8
+        note = "  (確率が負)" if negative else ""
         if h["expect"] is None:
-            print("    " + line)
+            failures += 1 if negative else 0
+            print(("NG  " if negative else "    ") + line + note)
         else:
-            ok = abs(p - h["expect"]) <= h["tol"]
+            ok = abs(p - h["expect"]) <= h["tol"] and not negative
             failures += 0 if ok else 1
-            print(f"{'OK' if ok else 'NG'}  {line}  (期待値 {h['expect']:.9g})")
+            print(f"{'OK' if ok else 'NG'}  {line}  (期待値 {h['expect']:.9g}){note}")
 
     for ident, d in system.descriptions.items():
         label = f"description {ident} {d['title']}".rstrip()
