@@ -10,20 +10,20 @@
         "check_command": "python -m pyn check samples/auth-spec.pyn",
         "ci": ".github/workflows/ci.yml(pytest 3.11 / 3.14・生成物の追従・ID 消失検出・.pyn の check・install ジョブ = Ubuntu / Windows で pip install してリポジトリの外から動かす)",
         "cli_usage": "pyn {json|a|b|html|md|check|repair|patch|id} <file> [-o OUT](pip で入れた場合。このリポジトリの中では python -m pyn)",
-        "code_size": "pyn/ 6203行 + tools/ 352行 + tests/ 5199行(本体は標準ライブラリのみ)",
+        "code_size": "pyn/ 7419行 + tools/ 967行 + tests/ 6097行(本体は標準ライブラリのみ)",
         "comment_policy": "# コメントは作業メモ。正準形に保存されないため射影の再生成で消える(警告あり)。残したい理由は散文ブロックか note: 属性へ(d-02)",
         "console_note": "CLI と tools/ は標準出力・標準エラーも常に UTF-8・LF で書く(ファイル出力と同じ。t-19 / t-21 / t-22)。PYTHONIOENCODING の指定は不要",
         "created": "2026-08-26",
         "docs_command": "python -m tools.build_docs [--check]",
         "dogfooding_note": "Handover.pyn が正本。.md / .html / build/*.json は生成物であり手で編集しない(t-16 で JSON 正本から反転)",
         "editor_support": "editors/vscode(TextMate 文法。入れ方は editors/vscode/README.md)",
-        "extensions": "python -m pyn.{knowledge|xrefs|impact|guardrails|intake|query|db}(本体の構文・正準形は変えない拡張。仕様は docs/db.md・docs/query.md・docs/knowledge-intake.md ほか)",
+        "extensions": "python -m pyn.{knowledge|xrefs|impact|guardrails|intake|query|db|physics}(本体の構文・正準形は変えない拡張。仕様は docs/physics.md・docs/db.md・docs/query.md・docs/knowledge-intake.md ほか)",
         "format_name": "PYN / 拡張子 .pyn(q-02 で確定)",
         "git": true,
         "id_policy": "ID は python -m pyn id で採番し、一度振ったら変えない。消えると tools/check_ids が CI で落とす。廃止は retired-ids.txt に記録(t-17)",
         "install_command": "pip install git+https://github.com/dataclock-jp/pyn.git",
         "language": "ja",
-        "last_session": "2026-11-22(t-31 まで完了・v1.5.0。続きは backlog から)",
+        "last_session": "2026-12-06(t-32 まで完了・v1.6.0。続きは backlog から)",
         "license": "MIT(LICENSE)",
         "project": "Synthesis from HTML and JSON",
         "prose_dialect_doc": "docs/prose-dialect.pyn(正本)/ docs/prose-dialect.md(生成物)",
@@ -33,15 +33,16 @@
         "resume_entry_point": "このファイルを読む → task ノードで status=todo を探す → 無ければ backlog の候補から選ぶ",
         "schema_command": "python -m tools.build_schema [--check]",
         "status": "all_planned_tasks_done__ready_to_hand_over",
-        "tag": "v1.5.0",
+        "tag": "v1.6.0",
         "test_command": "python -m pytest tests -q",
-        "tests_passing": 1094,
-        "version": "1.5.0(pyn.__version__ が唯一の源)"
+        "tests_passing": 1293,
+        "version": "1.6.0(pyn.__version__ が唯一の源)"
       },
       "prose": [
         "**このファイルが正本(canonical)です。** `Handover.md` / `Handover.html` / `build/Handover.canonical.json` は `python -m tools.handover_to_pyn` の生成物で、手では編集しません。\n\n書き換えは `python -m pyn patch Handover.pyn --ops ops.json` が安全です(ID 宛なので行番号がずれても当たり、失敗時は文書が変更されません)。\n\nなお `#` コメントはパッチや整形で消えます。残したいことは、この散文のようにデータとして書いてください(d-02)。",
         "このリポジトリの外でも、3 つのプロジェクトが pip で入れた pyn で `.pyn` を運用している(名前はここに書かない)。pyn の整形や書き出しを変えると、それらの文書に次に patch を当てたとき一度だけ差分が出る(@t-19 の空行、正準化による属性の並べ替え)。pyn を直して push したら、使う側では `pip install --user --upgrade --force-reinstall \"git+https://github.com/dataclock-jp/pyn.git\"` で入れ直す(バージョンが同じだと入れ替わらないことがある)。1.2.0 は 2026-11-15 に入れ替え済み。1.2.0 は正準形の整形を変えていないので、1.1.1 で一度 patch を当てた文書に新しい差分は出ない。1.3.0 / 1.4.0 も正準形の整形を変えていない(足したのは検索の拡張 @t-27 と SQLite への射影 @t-28 だけ)。1.4.1 は `pyn check` に知らせを足し(@t-29)、通読で見つけた欠陥とセキュリティの穴を直した(@t-30)。正しく書かれた文書の整形は変わらない。変わるのは、これまで壊れていた入力の扱いだけである(属性値の CR は `\\r` と書く・桁の多い小数を丸めない・NaN と Infinity は断る)。使う側での入れ替えはまだ。",
-        "**1.5.0 は、読み方を 3 つ変えた(@t-31)。** 使う側で入れ替える前に知っておくこと。\n\n- 同じ属性を 1 つのノードに 2 回書いた文書は、読めなくなる(以前は後勝ち)。`pyn check` が行番号を言うので、どちらかを消す\n- 参照は英数字か `_` で終わる。末尾が `.` か `-` の ID を参照していた文書は、リンク切れになる\n- URL の中の `@` は参照でなくなる。それを参照のつもりで書いていた文書は、`refs` からその辺が消える\n\nこのマシンにある外の文書(このリポジトリのものと合わせて 45 本)では、どれにも当たらなかった。解析の結果・参照・安全検査の所見を、変更の前後で突き合わせて差が無いことを確かめてある。"
+        "**1.5.0 は、読み方を 3 つ変えた(@t-31)。** 使う側で入れ替える前に知っておくこと。\n\n- 同じ属性を 1 つのノードに 2 回書いた文書は、読めなくなる(以前は後勝ち)。`pyn check` が行番号を言うので、どちらかを消す\n- 参照は英数字か `_` で終わる。末尾が `.` か `-` の ID を参照していた文書は、リンク切れになる\n- URL の中の `@` は参照でなくなる。それを参照のつもりで書いていた文書は、`refs` からその辺が消える\n\nこのマシンにある外の文書(このリポジトリのものと合わせて 45 本)では、どれにも当たらなかった。解析の結果・参照・安全検査の所見を、変更の前後で突き合わせて差が無いことを確かめてある。",
+        "**1.6.0 は、物理の層 `pyn.physics` を足した(@t-32)。読み方は変えていない。** 本体(パーサ・正準形・patch・`pyn check`)のコードは 1.5.0 と同じで、使う側の文書に差分は出ない。`pyn.physics` は、根に `ppyn` 属性を持つ文書にだけ働く、任意で使う実験的な層である。"
       ],
       "refs": [
         "t-19",
@@ -49,7 +50,8 @@
         "t-28",
         "t-29",
         "t-30",
-        "t-31"
+        "t-31",
+        "t-32"
       ]
     },
     {
@@ -72,24 +74,17 @@
       "type": "section",
       "title": "30秒で再開するには",
       "prose": [
-        "```bash\npython -m pytest tests -q                    # 1094 passed を確認\npython -m pyn check Handover.pyn             # 往復・参照・schema の検証\npython -m tools.handover_to_pyn              # Handover.md / .html を再生成\n```\n\n**直近の終了点(2026-11-22)**: **v1.5.0**。複数の文書を横断する検索 `pyn.query`(@t-27 / @d-04)に続けて、正準形を SQLite へ射影する `pyn.db` を足した(@t-28 / @d-05)。DB は生成物で、読むだけの SQL と全文索引で引ける。人は `--for human` で HTML を、AI は既定のまま `.pyn` を読む。そのあと同じ日に、`pyn check` が「次の patch で整形が入る」ことを先に知らせるようにし(@t-29)、CI の action を Node.js 24 対応の版へ上げた(@backlog.ci-node20)。続けてリポジトリを通読し、見つけた欠陥とセキュリティの穴を直した(@t-30)。仕様の判断が要るので残した 4 件も、続けて直した(@t-31)。読み方が 3 つ変わったので **v1.5.0** にした(何が変わったかは、この文書の先頭のノードに書いてある)。`main` とタグ `v1.5.0` は push 済みで作業ツリーはきれい、CI は全ジョブ成功。使う側での入れ替えはまだ。続きは @backlog から選ぶ。いちばん価値が高いのは引き続き @backlog.trial。ほかの候補は 2026-11-22 に方針を決めてあり(@backlog.approval-auth は設定で塞ぐ、@backlog.pypi と @backlog.ecosystem は保留、@backlog.note-syntax は見送り)、すぐに手を付けるものは残っていない。\n\n**AI に作業させるなら、まず `AGENTS.md` を読ませてください**(Claude Code / Codex CLI 共通の操作ガイド。正本は `docs/agents.pyn`)。\n\nそのままAIに投げるなら:\n\n> `Handover.pyn` を読んで、`task` ノードで `status` が `todo` のものから続けてください。無ければ `backlog` の候補を見てください。\n\n**予定していたタスクは全部終わっています(t-01〜t-31)。** 未解決の問いもありません。\nいま何をするかは @backlog にまとめてあります。経緯を追いたいときは @history、\n判断の理由を知りたいときは各 `decision` / `synthesis` ノードを見てください。"
+        "```bash\npython -m pytest tests -q                    # 1094 passed を確認\npython -m pyn check Handover.pyn             # 往復・参照・schema の検証\npython -m tools.handover_to_pyn              # Handover.md / .html を再生成\n```\n\n**直近の終了点(2026-12-06)**: **v1.6.0**。物理の層 PPYN(`pyn.physics`)を足した(@t-32)。根に `ppyn` 属性を持つ文書の関係表(射影の順序つきの積に与えた複素数の値)を検証し、ヒルベルト空間での表現と時間の流れを、関係表から作る。任意で使う実験的な層で、本体(パーサ・正準形・patch・`pyn check`)は変えていない。使う側の文書の読み方も変わらない(この文書の先頭のノードに書いてある)。ブランチ `physics-layer` で作り、このリポジトリで最初の PR にした。オーナーの判断で版を **v1.6.0** に上げ、PR をスカッシュマージして `main` に取り込む。タグは `v1.6.0`。セッションの経緯(@history)には、この作業を書き足していない。続きは @backlog から選ぶ。いちばん価値が高いのは引き続き @backlog.trial。ほかの候補は 2026-11-22 に方針を決めてあり(@backlog.approval-auth は設定で塞ぐ、@backlog.pypi と @backlog.ecosystem は保留、@backlog.note-syntax は見送り)、すぐに手を付けるものは残っていない。\n\n**AI に作業させるなら、まず `AGENTS.md` を読ませてください**(Claude Code / Codex CLI 共通の操作ガイド。正本は `docs/agents.pyn`)。\n\nそのままAIに投げるなら:\n\n> `Handover.pyn` を読んで、`task` ノードで `status` が `todo` のものから続けてください。無ければ `backlog` の候補を見てください。\n\n**予定していたタスクは全部終わっています(t-01〜t-31)。** 未解決の問いもありません。\nいま何をするかは @backlog にまとめてあります。経緯を追いたいときは @history、\n判断の理由を知りたいときは各 `decision` / `synthesis` ノードを見てください。"
       ],
       "refs": [
-        "t-27",
-        "d-04",
-        "t-28",
-        "d-05",
-        "t-29",
-        "backlog.ci-node20",
-        "t-30",
-        "t-31",
+        "t-32",
+        "history",
         "backlog",
         "backlog.trial",
         "backlog.approval-auth",
         "backlog.pypi",
         "backlog.ecosystem",
-        "backlog.note-syntax",
-        "history"
+        "backlog.note-syntax"
       ]
     },
     {
@@ -1825,6 +1820,47 @@
                 "t-18",
                 "backlog.rename-attrs",
                 "backlog.guard-linewrap"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "t-32",
+          "type": "task",
+          "title": "物理の層 PPYN(pyn.physics)を取り込む — 関係表・整合・復元・時間の流れ",
+          "attrs": {
+            "depends": [
+              "t-31"
+            ],
+            "est": "3h",
+            "status": "done"
+          },
+          "prose": [
+            "オーナーが物理の枠組み(射影等価原理、PEP)を検討する中で、Claude と作った試作を、このリポジトリに取り込める形に整えた。3つ以上を結ぶ関係、複素数の値、順序つきの合成、関係表から作る時間の流れを扱う。試作は当初 `.ppyn` という別の拡張子の形式だった。",
+            "@t-24 と同じく、本体(パーサ・正準形・patch・`pyn check`)には手を入れない追加で、構文も正準形も変えない。PPYN の文書は、根のノードの `ppyn` 属性で見分ける。拡張子を分けなかったのは、`pyn.guardrails`・`pyn.knowledge`・`pyn.impact` が `.pyn` を前提にしていて、分けるとそれらが使えなくなるからである。@s-03 の「射影として足す」とも矛盾しない。"
+          ],
+          "refs": [
+            "t-24",
+            "s-03"
+          ],
+          "children": [
+            {
+              "id": "t-32.result",
+              "type": "result",
+              "title": "結果",
+              "prose": [
+                "`pyn/physics.py`、仕様 `docs/physics.pyn`(`tools/build_docs` の対象に追加)、サンプル 10 本(`samples/physics/`)、サンプルを作る `tools/physics_samples.py`、テスト `tests/test_physics.py`(195 件)を足した。既存のコードの変更は無い。`AGENTS.md` の拡張モジュールの節と README の文書の表に行を足し、CI に検査を足した。",
+                "取り込みにあたって、試作から変えたのは次のとおり。\n\n- **読み込み**: `pyn.knowledge` と同じく、`pyn.guardrails` の安全検査を通してから読む。題名や式を標準出力に出すためである\n- **CLI**: `use_utf8_stdio()` を呼ぶ(@t-19)。そのアクションが読まないフラグは止める(@t-18)。エラーは `physics: …` の形で標準エラーに出す\n- **サンプルは生成物にした**(@d-00): 状態と射影の行列から計算して書き出す。値を小数で書くので、追従はバイト単位ではなく、数が 1e-9 以内で一致することで確かめる。浮動小数点の末尾の桁は環境で変わりうるためである\n- **標準ライブラリだけ**(@s-03): 固有値分解も自前(複素ヤコビ法)。語が数十個を超える表には向かない",
+                "取り込みのあと、同じブランチで、複数の party にまたがる射影を足した(`party: [A, B]`)。party が重ならない射影どうしだけを可換とし、重なる射影どうしは積の順序を区別する。離れたものどうしが、間をつなぐ射影を通ってだけ作用し合うことを書けるようにするためである。サンプルは `mediator.pyn`(2つの場所と、それをつなぐ射影)と `chain.pyn`(3つの場所の鎖)。\n\n- **party を1つずつ持つ文書のふるまいは変えていない**: 書き換える前の実装と、サンプル 8 本の `check`・`words`・`gns`・`flow` の出力を突き合わせた。違いは、文言を直した `gns` の 1 行だけだった\n- **語の標準形**: 可換な射影の並べ方を一つに決める必要がある。先頭に出せる射影のうち、party の名前が最も小さいものを順に取る。規則で移り合う語がちょうど1つの標準形にまとまることは、6 通りの文書で、長さ 5〜7 までのすべての語を総当たりして確かめた\n- **記述の `parties`**: 並べた party の中だけに関わる射影が入る。外にもまたがる射影は入らない\n- **PPYN の版は 0.2 のまま**: まだ取り込まれていない版への追加で、これまでの書き方はそのまま読める",
+                "そのあと、同じブランチで、`check` が、履歴の確率が負のときに指摘するようにした。それまでは、`history` の確率を `expect` と比べるだけで、確率が負でも、期待値と合っていれば通っていた。同時確率の検査は、もともと負の値を指摘する。\n\n- **しきい値は、同時確率の検査と同じ(−1e-8)**: `expect` を書いていない履歴でも指摘する。期待値と合わない場合の表示は、そのまま残る\n- **負の確率は、関係表が整合していないことを意味する**: 確率は ω(C† C) だからである。整合の検査は、必要な項がそろわなければ行われないので、履歴の側でも確かめる。きっかけは、整合の検査が行われない文書で、負の確率を出す履歴が、期待値と合っているために通っていたことである\n- **サンプル 10 本の `check` の出力は変わらない**: 負の確率を出す履歴は、サンプルには無い",
+                "期待値は、状態と射影の行列から直接計算した値と突き合わせた。実装をわざと壊して(流れの向き・履歴の順序・係数の複素共役・party の可換・整合のしきい値・party の重なりの判定・並べ替えの順序・記述に入る射影の選び方・履歴の負の確率の判定)、対応するテストが落ちることも確かめた。",
+                "ここで行うのは数値の検証と計算で、その関係表が現実の系を表しているかは判定しない。流れを物理的な時間とみなすのは仮説である。オーナーの判断で、バージョンを **1.6.0** に上げた(新しい層を足した版で、本体の読み方は変えていない)。ブランチ `physics-layer` の PR をスカッシュマージして、main に取り込む。テスト 1293 件(+199)。"
+              ],
+              "refs": [
+                "t-19",
+                "t-18",
+                "d-00",
+                "s-03"
               ]
             }
           ]
