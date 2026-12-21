@@ -73,7 +73,7 @@ section readme-start "30秒で再開するには":
   python -m tools.handover_to_pyn              # Handover.md / .html を再生成
   ```
 
-  **直近の終了点(2026-12-21)**: **v2.0.0**。物理の層 PPYN(`pyn.physics`)を、別のリポジトリ ppyn(https://github.com/dataclock-jp/ppyn)に分けた(@t-33 / @d-06)。本体は標準ライブラリだけで書く約束を守り、ppyn は pyn に依存して、計算の道具を選ばない(numpy を必須にする)。`pyn.physics` が無くなったので版の先頭を上げたが、文書の読み方と整形は変えていない。使う側の文書に差分は出ない。ppyn が使う pyn の名前は、公開 API として `tests/test_public_api.py` で固定した(`AGENTS.md` の「外から使ってよい名前」)。その前の 1.6.0 で物理の層を足した経緯は @t-32 と @history.s10、このセッションで記録を現状に合わせたこと(`f5c375f`)は @history.s11 にある。続きは @backlog から選ぶ。いちばん価値が高いのは引き続き @backlog.trial。ほかの候補は 2026-11-22 に方針を決めてあり(@backlog.approval-auth は設定で塞ぐ、@backlog.pypi と @backlog.ecosystem は保留、@backlog.note-syntax は見送り)、すぐに手を付けるものは残っていない。物理の層の続き(固有値分解を numpy にする、表に無い項を補う検査を取り込む)は、ppyn の側の仕事である。
+  **直近の終了点(2026-12-21)**: **v2.0.0**。物理の層 PPYN(`pyn.physics`)を、別のリポジトリ ppyn(https://github.com/dataclock-jp/ppyn)に分けた(@t-33 / @d-06)。本体は標準ライブラリだけで書く約束を守り、ppyn は pyn に依存して、計算の道具を選ばない(numpy を必須にする)。`pyn.physics` が無くなったので版の先頭を上げたが、文書の読み方と整形は変えていない。使う側の文書に差分は出ない。ppyn が使う pyn の名前は、公開 API として `tests/test_public_api.py` で固定した(`AGENTS.md` の「外から使ってよい名前」)。その前の 1.6.0 で物理の層を足した経緯は @t-32 と @history.s10、このセッションで記録を現状に合わせたこと(`f5c375f`)は @history.s11 にある。続きは @backlog から選ぶ。いちばん価値が高いのは引き続き @backlog.trial。ほかの候補は 2026-11-22 に方針を決めてあり(@backlog.approval-auth は設定で塞ぐ、@backlog.pypi と @backlog.ecosystem は保留、@backlog.note-syntax は見送り)、すぐに手を付けるものは残っていない。物理の層の続きは ppyn の側の仕事で、その計画と経緯は ppyn の `Handover.pyn` にある(ここには写さない)。
 
   **AI に作業させるなら、まず `AGENTS.md` を読ませてください**(Claude Code / Codex CLI 共通の操作ガイド。正本は `docs/agents.pyn`)。
 

@@ -1093,3 +1093,7 @@ Handover の記録が上の README のコミットと t-32 に追いついてい
 - 「状態」: `pyn.physics` を使っていた場合の読み替えと、公開 API を固定したこと
 
 `docs/readme.pyn` を ID 宛のパッチで直し、`README.md` は `tools.build_docs` で作り直した。
+
+### Handover — ppyn への案内を直す
+
+`readme-start` に「物理の層の続き(固有値分解を numpy にする、表に無い項を補う検査を取り込む)は、ppyn の側の仕事」と書いていたが、どちらも ppyn の側で終わった。ppyn の状態をここに写すと、そのたびに古くなるので、「続きは ppyn の `Handover.pyn` にある」とだけ書くようにした。
