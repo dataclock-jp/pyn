@@ -45,7 +45,7 @@ section rd-why "何がうれしいか":
   - **AI には ID 宛のパッチで書き換えさせる。** 文字列置換ではないので、行がずれても当たり、失敗したら文書は元のまま(全か無か)
   - **生成物と正本を取り違えない。** HTML / Markdown / JSON はいつでも作り直せる射影なので、手で直す理由がない。追従はテストと CI が強制する
   - **散文中の参照は検証される。** `@id` のリンク切れは `pyn check` と CI で落ちる
-  - **本体は Python の標準ライブラリだけ。** 外部依存はない(テストに pytest を使うのみ)
+  - **本体は Python の標準ライブラリだけ。** 外部依存はない(テストに pytest を使うのみ)。標準ライブラリの外のものが要る層は、pyn に依存する別のパッケージとして作る(物理の層 [ppyn](https://github.com/dataclock-jp/ppyn) など)
   """
 
 section rd-start "使い方":
@@ -70,6 +70,10 @@ section rd-start "使い方":
   ```
 
   入力は `.pyn` でも `.json` でも構いません(同じ文書の別の射影なので)。
+
+  版を固定するときは、`pip install git+https://github.com/dataclock-jp/pyn.git@v2.0.0` のように、タグを付けて入れます。
+
+  Python から使うときは、`import pyn` して `parse` / `canonicalize` / `dumps` / `apply_patch` などを呼びます。外から使ってよい名前(公開 API)は `AGENTS.md` の「外から使ってよい名前」にまとめてあり、`tests/test_public_api.py` が固定しています。ほかの名前は、予告なく変わります。
 
   開発に加わる場合は clone して、リポジトリの中で `python -m pyn …` と `python -m pytest tests -q` を使います。
   """
@@ -102,6 +106,7 @@ section rd-docs "ドキュメント":
   | `docs/query.md` | 複数文書の検索。検索語を含む文を一つの PYN 文書として返し、人は HTML、AI は `.pyn` で読む(実験的) |
   | `docs/db.md` | SQLite への射影。ノード・属性・散文・辺を表に落とし、読むだけの SQL と全文索引で引く(実験的) |
   | `docs/knowledge-memory.md` `docs/cross-file-links.md` `docs/impact-security.md` | 型付きの知識関係・文書間リンク・変更の影響分析と安全検査(実験的) |
+  | [ppyn](https://github.com/dataclock-jp/ppyn) | 物理の層 PPYN(別のリポジトリ。1.6 では `pyn.physics` だった)。射影どうしの関係表から、整合の検査・ヒルベルト空間の復元・時間の流れを計算する(実験的) |
   | `Handover.md` | 設計に至った経緯と、受け入れた代償。判断の理由はすべてここにある |
   | `samples/auth-spec.pyn` | 実物のサンプル |
   | `editors/vscode/` | VS Code 用のシンタックスハイライト |
@@ -117,7 +122,7 @@ section rd-status "状態":
   1.4 では、複数の `.pyn` を、生成物である SQLite の DB へ射影して、読むだけの SQL と(FTS5 が使える環境では)全文索引で引けるようにする `pyn.db` を足しました。
   1.5 では、読み方を 3 つ変えました(同じ属性を 1 つのノードに 2 回書いた文書は断る、参照は英数字か `_` で終わる、URL の中の `@` は参照にしない)。
   1.6 では、本体の構文と正準形は変えずに、実験的な物理の層 PPYN(`pyn.physics`)を足しました。
-  2.0 では、その物理の層を、別のリポジトリ [ppyn](https://github.com/dataclock-jp/ppyn) に分けました。本体は標準ライブラリだけで書く約束を守り、ppyn は pyn に依存して、計算の道具を選びません。`pyn.physics` が無くなったので版の先頭の数字を上げましたが、文書の読み方と整形は変えていません。
+  2.0 では、その物理の層を、別のリポジトリ [ppyn](https://github.com/dataclock-jp/ppyn) に分けました。本体は標準ライブラリだけで書く約束を守り、ppyn は pyn に依存して、計算の道具を選びません。`pyn.physics` が無くなったので版の先頭の数字を上げましたが、文書の読み方と整形は変えていません。`pyn.physics` を使っていた場合は、ppyn を入れて、`python -m pyn.physics` を `python -m ppyn` に、`from pyn import physics` を `from ppyn import physics` に読み替えてください(関数の名前は同じです)。あわせて、外のパッケージが使ってよい名前(公開 API)を、テストで固定しました。
   未着手の候補は `Handover.md` の「着手候補」にあります。
   """
 
