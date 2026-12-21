@@ -1,6 +1,6 @@
 # 引継ぎ — Synthesis from HTML and JSON
 
-*Synthesis from HTML and JSON / 最終更新 2026-12-21(t-32 まで完了・v1.6.0。記録を現状に合わせた。続きは backlog から)*
+*Synthesis from HTML and JSON / 最終更新 2026-12-21(t-33 まで完了・v2.0.0。物理の層を ppyn に分けた。続きは backlog から)*
 
 > このファイルは Handover.pyn から生成されています(手で編集しないこと)。 生成: `python -m tools.handover_to_pyn`
 
@@ -12,20 +12,20 @@
 - `check_command`: `"python -m pyn check samples/auth-spec.pyn"`
 - `ci`: `".github/workflows/ci.yml(pytest 3.11 / 3.14・生成物の追従・ID 消失検出・.pyn の check・install ジョブ = Ubuntu / Windows で pip install してリポジトリの外から動かす)"`
 - `cli_usage`: `"pyn {json|a|b|html|md|check|repair|patch|id} <file> [-o OUT](pip で入れた場合。このリポジトリの中では python -m pyn)"`
-- `code_size`: `"pyn/ 7419行 + tools/ 967行 + tests/ 6097行(本体は標準ライブラリのみ)"`
+- `code_size`: `"pyn/ 6203行 + tools/ 352行 + tests/ 5254行(本体は標準ライブラリのみ)"`
 - `comment_policy`: `"# コメントは作業メモ。正準形に保存されないため射影の再生成で消える(警告あり)。残したい理由は散文ブロックか note: 属性へ(d-02)"`
 - `console_note`: `"CLI と tools/ は標準出力・標準エラーも常に UTF-8・LF で書く(ファイル出力と同じ。t-19 / t-21 / t-22)。PYTHONIOENCODING の指定は不要"`
 - `created`: `2026-08-26`
 - `docs_command`: `"python -m tools.build_docs [--check]"`
 - `dogfooding_note`: `"Handover.pyn が正本。.md / .html / build/*.json は生成物であり手で編集しない(t-16 で JSON 正本から反転)"`
 - `editor_support`: `"editors/vscode(TextMate 文法。入れ方は editors/vscode/README.md)"`
-- `extensions`: `"python -m pyn.{knowledge|xrefs|impact|guardrails|intake|query|db|physics}(本体の構文・正準形は変えない拡張。仕様は docs/physics.md・docs/db.md・docs/query.md・docs/knowledge-intake.md ほか)"`
+- `extensions`: `"python -m pyn.{knowledge|xrefs|impact|guardrails|intake|query|db}(本体の構文・正準形は変えない拡張。仕様は docs/db.md・docs/query.md・docs/knowledge-intake.md ほか)。物理の層は 2.0.0 で別のパッケージ ppyn に分けた(d-06)"`
 - `format_name`: `"PYN / 拡張子 .pyn(q-02 で確定)"`
 - `git`: `true`
 - `id_policy`: `"ID は python -m pyn id で採番し、一度振ったら変えない。消えると tools/check_ids が CI で落とす。廃止は retired-ids.txt に記録(t-17)"`
 - `install_command`: `"pip install git+https://github.com/dataclock-jp/pyn.git"`
 - `language`: `ja`
-- `last_session`: `"2026-12-21(t-32 まで完了・v1.6.0。記録を現状に合わせた。続きは backlog から)"`
+- `last_session`: `"2026-12-21(t-33 まで完了・v2.0.0。物理の層を ppyn に分けた。続きは backlog から)"`
 - `license`: `"MIT(LICENSE)"`
 - `project`: `"Synthesis from HTML and JSON"`
 - `prose_dialect_doc`: `"docs/prose-dialect.pyn(正本)/ docs/prose-dialect.md(生成物)"`
@@ -35,10 +35,10 @@
 - `resume_entry_point`: `"このファイルを読む → task ノードで status=todo を探す → 無ければ backlog の候補から選ぶ"`
 - `schema_command`: `"python -m tools.build_schema [--check]"`
 - `status`: `all_planned_tasks_done__ready_to_hand_over`
-- `tag`: `v1.6.0`
+- `tag`: `v2.0.0`
 - `test_command`: `"python -m pytest tests -q"`
-- `tests_passing`: `1293`
-- `version`: `"1.6.0(pyn.__version__ が唯一の源)"`
+- `tests_passing`: `1099`
+- `version`: `"2.0.0(pyn.__version__ が唯一の源)"`
 
 **このファイルが正本(canonical)です。** `Handover.md` / `Handover.html` / `build/Handover.canonical.json` は `python -m tools.handover_to_pyn` の生成物で、手では編集しません。
 
@@ -58,6 +58,8 @@
 
 **1.6.0 は、物理の層 `pyn.physics` を足した([物理の層 PPYN(pyn.physics)を取り込む — 関係表・整合・復元・時間の流れ](#t-32))。読み方は変えていない。** 本体(パーサ・正準形・patch・`pyn check`)のコードは 1.5.0 と同じで、使う側の文書に差分は出ない。`pyn.physics` は、根に `ppyn` 属性を持つ文書にだけ働く、任意で使う実験的な層である。
 
+**2.0.0 は、物理の層 `pyn.physics` を取り除いた([物理の層を別のリポジトリ ppyn に分ける / v2.0.0](#t-33) / [物理の層は別のパッケージ(ppyn)に分け、本体は標準ライブラリだけを守る](#d-06))。読み方と整形は変えていない。** 物理の層は、別のパッケージ ppyn(https://github.com/dataclock-jp/ppyn)に移した。`pyn.physics` を使っていなければ、入れ替えても何も変わらない。使っていたなら ppyn を入れ(`pip install git+https://github.com/dataclock-jp/ppyn.git`)、`python -m pyn.physics` を `python -m ppyn` に、`from pyn import physics` を `from ppyn import physics` に変える(関数の名前は同じ)。
+
 ## <a id="goal"></a>JSONとHTMLの良いとこ取りをする、Python風の文書形式 PYN(.pyn)を設計・実装する
 
 <sub>`goal` `goal`</sub>
@@ -76,12 +78,12 @@
 <sub>`section` `readme-start`</sub>
 
 ```bash
-python -m pytest tests -q                    # 1293 passed を確認
+python -m pytest tests -q                    # 1099 passed を確認
 python -m pyn check Handover.pyn             # 往復・参照・schema の検証
 python -m tools.handover_to_pyn              # Handover.md / .html を再生成
 ```
 
-**直近の終了点(2026-12-06)**: **v1.6.0**。物理の層 PPYN(`pyn.physics`)を足した([物理の層 PPYN(pyn.physics)を取り込む — 関係表・整合・復元・時間の流れ](#t-32))。根に `ppyn` 属性を持つ文書の関係表(射影の順序つきの積に与えた複素数の値)を検証し、ヒルベルト空間での表現と時間の流れを、関係表から作る。任意で使う実験的な層で、本体(パーサ・正準形・patch・`pyn check`)は変えていない。使う側の文書の読み方も変わらない(この文書の先頭のノードに書いてある)。ブランチ `physics-layer` で作り、このリポジトリで最初の PR にした(ブランチのコミットは、PR #1 から辿れる)。オーナーの判断で版を **v1.6.0** に上げ、PR をスカッシュマージして `main` に取り込んだ(`e3c6b0b`)。`main` とタグ `v1.6.0` は push 済みで作業ツリーはきれい、CI は全ジョブ成功。この PC の pip の pyn は、1.6.0 に入れ替えてある(本体のコードは 1.5.0 と同じなので、使う側の文書に差分は出ない)。同じ日に、README の「状態」が v1.2 のままだったのを v1.6 に直し、1.3〜1.6 で足したものを 1 文ずつ加えた(3 コミット。コードの変更は無い。`275b2b6` まで push 済み)。2026-12-21 に、この文書の記録(テストの件数・セッションの経緯 [第10セッション — 物理の層 PPYN と README の状態(t-32 / v1.6.0)](#history.s10))を現状に合わせた。続きは [着手候補](#backlog) から選ぶ。いちばん価値が高いのは引き続き [実運用で3つの指標を測る(いちばん価値が高い)](#backlog.trial)。ほかの候補は 2026-11-22 に方針を決めてあり([承認記録の真正性を担保するか決める](#backlog.approval-auth) は設定で塞ぐ、[PyPI に出すか決める](#backlog.pypi) と [エコシステムの穴を埋めるか決める](#backlog.ecosystem) は保留、[見送り: `##` を「直後のノードに結合する注記」にする案](#backlog.note-syntax) は見送り)、すぐに手を付けるものは残っていない。
+**直近の終了点(2026-12-21)**: **v2.0.0**。物理の層 PPYN(`pyn.physics`)を、別のリポジトリ ppyn(https://github.com/dataclock-jp/ppyn)に分けた([物理の層を別のリポジトリ ppyn に分ける / v2.0.0](#t-33) / [物理の層は別のパッケージ(ppyn)に分け、本体は標準ライブラリだけを守る](#d-06))。本体は標準ライブラリだけで書く約束を守り、ppyn は pyn に依存して、計算の道具を選ばない(numpy を必須にする)。`pyn.physics` が無くなったので版の先頭を上げたが、文書の読み方と整形は変えていない。使う側の文書に差分は出ない。ppyn が使う pyn の名前は、公開 API として `tests/test_public_api.py` で固定した(`AGENTS.md` の「外から使ってよい名前」)。その前の 1.6.0 で物理の層を足した経緯は [物理の層 PPYN(pyn.physics)を取り込む — 関係表・整合・復元・時間の流れ](#t-32) と [第10セッション — 物理の層 PPYN と README の状態(t-32 / v1.6.0)](#history.s10)、このセッションで記録を現状に合わせたこと(`f5c375f`)は [第11セッション — 記録の追いつきと、物理の層の分離(t-33 / v2.0.0)](#history.s11) にある。続きは [着手候補](#backlog) から選ぶ。いちばん価値が高いのは引き続き [実運用で3つの指標を測る(いちばん価値が高い)](#backlog.trial)。ほかの候補は 2026-11-22 に方針を決めてあり([承認記録の真正性を担保するか決める](#backlog.approval-auth) は設定で塞ぐ、[PyPI に出すか決める](#backlog.pypi) と [エコシステムの穴を埋めるか決める](#backlog.ecosystem) は保留、[見送り: `##` を「直後のノードに結合する注記」にする案](#backlog.note-syntax) は見送り)、すぐに手を付けるものは残っていない。物理の層の続き(固有値分解を numpy にする、表に無い項を補う検査を取り込む)は、ppyn の側の仕事である。
 
 **AI に作業させるなら、まず `AGENTS.md` を読ませてください**(Claude Code / Codex CLI 共通の操作ガイド。正本は `docs/agents.pyn`)。
 
@@ -89,7 +91,7 @@ python -m tools.handover_to_pyn              # Handover.md / .html を再生成
 
 > `Handover.pyn` を読んで、`task` ノードで `status` が `todo` のものから続けてください。無ければ `backlog` の候補を見てください。
 
-**予定していたタスクは全部終わっています(t-01〜t-32)。** 未解決の問いもありません。
+**予定していたタスクは全部終わっています(t-01〜t-33)。** 未解決の問いもありません。
 いま何をするかは [着手候補](#backlog) にまとめてあります。経緯を追いたいときは [これまでの経緯(セッション単位)](#history)、
 判断の理由を知りたいときは各 `decision` / `synthesis` ノードを見てください。
 
@@ -372,6 +374,17 @@ spec auth "認証システム仕様":       # Type id "title": → ノード宣�
 - ブランチ `physics-layer` で作り、このリポジトリで最初の PR(#1)にした。オーナーの判断で版を **v1.6.0** に上げ、スカッシュマージした。本体のコードは 1.5.0 と同じ
 - 同じ日に、オーナーの指摘で、README の「状態」が v1.2 のままだったのを v1.6 に直し、1.3〜1.6 で足したものを 1 文ずつ加えた(コードの変更は無い)。版上げのときに見る場所として、過去の版上げのコミットが直した場所しか見ていなかったための見落としである
 - **テスト 1293 件。**
+
+### <a id="history.s11"></a>第11セッション — 記録の追いつきと、物理の層の分離(t-33 / v2.0.0)
+
+<sub>`session` `history.s11`</sub>
+
+`Handover.pyn` を読んで再開した。`main` は origin と同じで、終了点のあとの更新は README のコミット 3 本だった。
+
+- 記録が現状に追いついていなかった(テストの件数・終えたタスクの範囲・セッションの経緯)。直して push した(`f5c375f`)。経緯に第10セッション([第10セッション — 物理の層 PPYN と README の状態(t-32 / v1.6.0)](#history.s10))を足すことは、オーナーの別の作業の引継ぎ文書で判断待ちになっていた。知らずに先取りしていたので、オーナーに確かめてから残した
+- オーナーから、物理の層を別のリポジトリに分けるべきかという問いがあり、方針が出た([物理の層は別のパッケージ(ppyn)に分け、本体は標準ライブラリだけを守る](#d-06))。物理の層を ppyn に移し、版を **2.0.0** にした([物理の層を別のリポジトリ ppyn に分ける / v2.0.0](#t-33))
+- ppyn が使う名前を、公開 API としてテストで固定した。本体は標準ライブラリだけ、という約束の外に出る層を、これからは別のパッケージとして作る、という原則も [物理の層は別のパッケージ(ppyn)に分け、本体は標準ライブラリだけを守る](#d-06) に書いた
+- **テスト 1099 件。**
 
 ## <a id="d-00"></a>HTML vs JSON はトレードオフではなくレイヤーの違い
 
@@ -741,6 +754,40 @@ AI が知識体系へ直接書き足す経路を作らない。新しい知識�
 - 辺を正準形に持たせる: 辺は散文と属性から導ける派生値で、正準形の `refs` と同じ扱いにした。DB の `edges` 表も往復には使わない
 - 増分の更新: 今の規模では毎回作り直しても足りる。必要になったら `docs.digest` を使って足せる
 - 外部の拡張や ORM を使う: 本体は標準ライブラリのみという方針を崩さない
+
+## <a id="d-06"></a>物理の層は別のパッケージ(ppyn)に分け、本体は標準ライブラリだけを守る
+
+<sub>`decision` `d-06`</sub>
+
+### <a id="d-06.conclusion"></a>結論
+
+<sub>`conclusion` `d-06.conclusion`</sub>
+
+1.6.0 で本体に入れた物理の層 `pyn.physics` を、別のリポジトリ ppyn に分ける。pyn は標準ライブラリだけで書く約束を守り、物理の層を取り除いて **2.0.0** にする。ppyn は pyn に**依存**して(写して別に育てるのではなく)、その上に物理の層を載せ、標準ライブラリにこだわらない(numpy を必須の依存にする)。ppyn のリポジトリは公開する。方針はオーナーが出し、公開・2.0.0・numpy を必須にすることも、オーナーが決めた(2026-12-21)。
+
+### <a id="d-06.rationale"></a>根拠
+
+<sub>`rationale` `d-06.rationale`</sub>
+
+- **依存が一方向だけだった。** 物理の層が本体から使っていたのは、公開の関数(`parse`・`canonicalize`・`validate_refs` など)と、安全な読み込み(`pyn.guardrails`)と UTF-8 の出力(`pyn.cli`)だけだった。本体の側から物理の層を参照する箇所は無かった。物理の層は、pyn を使う外の利用者と同じ立場にあった
+- **版が混ざっていた。** 1.6.0 は物理の層のためだけに上げた版で、本体のコードは 1.5.0 と同じだった。pyn を文書の形式として使うプロジェクトには、関係のない版上げになる。物理の層には、文書の書式の版(`ppyn: 0.2`)も別にあった
+- **[止揚3: 新しい『形式』ではなく新しい『射影』として定義する](#s-03) の約束とぶつかっていた。** 本体は標準ライブラリだけ、という約束のために、物理の層は固有値分解まで自前で書いており、語が数十個を超える表には向かなかった。表に無い項を補えば整合するかを調べる検査(半正定値計画)は numpy を使うので、入れられなかった
+- **目的が違う。** ほかの拡張(knowledge・xrefs・impact・guardrails・intake・query・db)は文書を扱う道具だが、物理の層は PYN を関係表の書き方として借りた、計算の道具である。それでいて、本体で最大のモジュールだった(1216 行、テスト 1293 件のうち 195 件)
+
+### <a id="d-06.rejected"></a>見送った案
+
+<sub>`rejected` `d-06.rejected`</sub>
+
+- **pyn に残し、numpy を任意の依存(`pyn[physics]`)にする**: 版は混ざったままで、「本体は標準ライブラリだけ」の約束が、物理の層の分だけ例外になる
+- **pyn を写して別に育てる(フォーク)**: パーサと正準形が 2 つになり、ずれていく。PPYN の文書は `.pyn` なので、同じ pyn で読めることを保ちたい
+- **一つのリポジトリに 2 つのパッケージを置く**: 版と依存は分けられるが、保守する人が一人のうちは、リポジトリを分けるのと手間が変わらず、利点が少ない
+- **版を 1.7.0 にとどめる**: 使っていたのはオーナーの別の作業だけだったが、公開しているモジュールを消すのは互換性を壊す変更なので、版の先頭を上げた(オーナーの判断)
+
+### <a id="d-06.rule"></a>原則
+
+<sub>`rule` `d-06.rule`</sub>
+
+本体は標準ライブラリだけで書く([止揚3: 新しい『形式』ではなく新しい『射影』として定義する](#s-03))。標準ライブラリの外のものが要る層は、pyn に依存する別のパッケージとして作る。外のパッケージが使ってよいのは、`tests/test_public_api.py` が固定している名前だけである(`AGENTS.md` の「外から使ってよい名前」)。そこにある名前を消したり呼び方を変えたりするのは互換性を壊す変更で、版の先頭の数字を上げる。
 
 ## <a id="cost"></a>止揚が要求する代償(受け入れ済み)
 
@@ -1422,6 +1469,8 @@ FTS5 は MATCH のときに内部で `PRAGMA data_version` を読むので、aut
 
 [ChatGPT の実験版 v0.3(知識関係・文書間リンク・影響分析・安全検査)を取り込む](#t-24) と同じく、本体(パーサ・正準形・patch・`pyn check`)には手を入れない追加で、構文も正準形も変えない。PPYN の文書は、根のノードの `ppyn` 属性で見分ける。拡張子を分けなかったのは、`pyn.guardrails`・`pyn.knowledge`・`pyn.impact` が `.pyn` を前提にしていて、分けるとそれらが使えなくなるからである。[止揚3: 新しい『形式』ではなく新しい『射影』として定義する](#s-03) の「射影として足す」とも矛盾しない。
 
+**2.0.0 で、この層を別のリポジトリ ppyn に分けた([物理の層を別のリポジトリ ppyn に分ける / v2.0.0](#t-33) / [物理の層は別のパッケージ(ppyn)に分け、本体は標準ライブラリだけを守る](#d-06))。** ここに書いたファイルは、このリポジトリにはもう無い。
+
 #### <a id="t-32.result"></a>結果
 
 <sub>`result` `t-32.result`</sub>
@@ -1451,6 +1500,35 @@ FTS5 は MATCH のときに内部で `PRAGMA data_version` を読むので、aut
 期待値は、状態と射影の行列から直接計算した値と突き合わせた。実装をわざと壊して(流れの向き・履歴の順序・係数の複素共役・party の可換・整合のしきい値・party の重なりの判定・並べ替えの順序・記述に入る射影の選び方・履歴の負の確率の判定)、対応するテストが落ちることも確かめた。
 
 ここで行うのは数値の検証と計算で、その関係表が現実の系を表しているかは判定しない。流れを物理的な時間とみなすのは仮説である。オーナーの判断で、バージョンを **1.6.0** に上げた(新しい層を足した版で、本体の読み方は変えていない)。ブランチ `physics-layer` の PR(PR #1)をスカッシュマージして、main に取り込んだ(`e3c6b0b`。タグは `v1.6.0`)。テスト 1293 件(+199)。
+
+### <a id="t-33"></a>物理の層を別のリポジトリ ppyn に分ける / v2.0.0
+
+<sub>`task` `t-33`</sub>
+
+- `depends`: `t-32`
+- `status`: `done`
+
+オーナーから「pyn と、物理の層を足した ppyn とを、別のリポジトリに分けるべきか」という問いがあった。分けるほうがよいと答えると、オーナーが方針を出した。pyn は標準ライブラリだけの約束を守って物理の層を取り除き、ppyn は pyn を元にして物理の層を加え、標準ライブラリにこだわらない([物理の層は別のパッケージ(ppyn)に分け、本体は標準ライブラリだけを守る](#d-06))。
+
+#### <a id="t-33.result"></a>結果
+
+<sub>`result` `t-33.result`</sub>
+
+**pyn の側**
+
+- `pyn/physics.py`・`tests/test_physics.py`・`tools/physics_samples.py`・`samples/physics/`・`docs/physics.pyn`(と `.md`)を取り除いた。`tools/build_docs` の対象と、CI の検査(`pyn check docs/physics.pyn`・`pyn.physics check`・`physics_samples --check`、install ジョブの 2 行)からも外した
+- **公開 API を固定した**: `tests/test_public_api.py` を足した。`pyn.__all__` の名前すべてと、`pyn.guardrails` の `MAX_BYTES`・`SecurityError`・`inspect_bytes`・`safe_read`、`pyn.cli` の `use_utf8_stdio` を固定する。`AGENTS.md` に節を足した(`ag-api`)
+- `AGENTS.md` と `README.md` から物理の層の記述を外し、分けたことを書いた
+- 版を **2.0.0** にした([物理の層は別のパッケージ(ppyn)に分け、本体は標準ライブラリだけを守る](#d-06) の見送った案の 4 つ目)
+- 取り除いた `.pyn` の ID は、廃止ではなく ppyn に移ったので、`retired-ids.txt` には書いていない。`tools/check_ids` は、削除したファイルを警告だけで通す
+- テストは 1099 件(物理の層の 195 件と、`test_docs.py` のうち物理の仕様の分の 4 件が減り、公開 API の 5 件が増えた)
+
+**ppyn の側**(https://github.com/dataclock-jp/ppyn)
+
+- このリポジトリの `f5c375f` の中身を写した。パッケージは `ppyn`、中身は `ppyn.physics` で、関数の名前は変えていない。コマンドは `python -m ppyn`(`ppyn` コマンドも同じ)
+- 相対 import をやめ、pyn の公開 API だけを使う。pyn には、`pyproject.toml` で GitHub のタグ `v2.0.0` に固定して依存する(pyn は PyPI に無いため)
+- 計算は変えていない。テストは 205 件(写した 195 件、公開 API だけを使っていることの 1 件、文書の追従の 9 件)
+- 引継ぎ文書を ppyn の側にも置いた。固有値分解を numpy にすることと、表に無い項を補う検査を取り込むことは、ppyn のタスクとして残した
 
 ## <a id="questions"></a>未解決の問い
 
@@ -1534,7 +1612,7 @@ s-02 で『純装飾は素通し』と決めたが、表・コードブロック
 <sub>`actions` `actions`</sub>
 
 - `AGENTS.md` を読む(エージェントの入口。正本は `docs/agents.pyn`)
-- `python -m pytest tests -q` が 1293 passed になることを確認する
+- `python -m pytest tests -q` が 1099 passed になることを確認する
 - この文書を書き換えるときは `python -m pyn patch Handover.pyn --ops ops.json`
   (ops はシェルの文字列ではなく **ファイル** で渡すこと。バッククォートが展開されて本文が壊れる)
 - 手で書かれてきた `.pyn` に patch を当てる前に `pyn check` を見る。「正準形の書き方と N 行ちがいます」と出たら、整形だけを先に済ませて別のコミットにする([check が、次の patch で入る整形を先に知らせる](#t-29))
@@ -1546,13 +1624,14 @@ s-02 で『純装飾は素通し』と決めたが、表・コードブロック
 - `pyn.intake` で管理している知識体系には直接書き足さない。提案を書いて `evaluate` し、承認(`approve`)は人に任せる([知識は記憶する前に審査し、承認されたものだけを反映する](#d-03))
 - `pyn.query` はエージェントからは既定(`--for ai`)のまま使う。`withheld` のノードを読むために `--for human` を付けない([検索結果も PYN 文書として返し、人と AI で射影と保護の既定値を変える](#d-04))
 - `pyn.db` の DB は生成物。書き込まず、文書を `pyn patch` で直してから作り直す。コミットしない([SQLite への射影も生成物にとどめ、往復で射影であることを保証する](#d-05))
-- 予定タスクは完了(t-01〜t-32)。次に何をするかは [着手候補](#backlog)
+- 本体に標準ライブラリの外の依存を足さない。要る層は、pyn に依存する別のパッケージにする。外のパッケージが使う名前(`tests/test_public_api.py`)を消すと、版の先頭が上がる([物理の層は別のパッケージ(ppyn)に分け、本体は標準ライブラリだけを守る](#d-06))
+- 予定タスクは完了(t-01〜t-33)。次に何をするかは [着手候補](#backlog)
 
 ## <a id="backlog"></a>着手候補
 
 <sub>`backlog` `backlog`</sub>
 
-予定していた t-01〜t-32 は完了している。ここにあるのは **候補** であり、やると決まったものではない。着手するときは `task` ノードとして [実装計画](#plan) に足すこと。
+予定していた t-01〜t-33 は完了している。ここにあるのは **候補** であり、やると決まったものではない。着手するときは `task` ノードとして [実装計画](#plan) に足すこと。
 
 ### <a id="backlog.readme"></a>README.md を射影として足す
 
